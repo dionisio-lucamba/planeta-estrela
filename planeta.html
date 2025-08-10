@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planeta & Estrela - Sistema Planetário Completo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+      color: white;
+      overflow-x: hidden;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      scroll-behavior: smooth;
+    }
+    .stars, .stars2, .stars3 {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: block;
+      z-index: -1;
+    }
+    .stars {
+      background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+      animation: moveStars 200s linear infinite;
+    }
+    .stars2 {
+      background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+      animation: moveStars 400s linear infinite;
+      opacity: 0.5;
+    }
+    .stars3 {
+      background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat;
+      animation: moveStars 600s linear infinite;
+      opacity: 0.3;
+    }
+    @keyframes moveStars {
+      from { transform: translateY(0); }
+      to { transform: translateY(-1000px); }
+    }
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .star-img {
+      border-radius: 1rem;
+      box-shadow:
+        0 0 20px 8px rgba(255, 223, 90, 0.8),
+        0 0 40px 15px rgba(255, 223, 90, 0.5);
+      animation: pulseGlow 3s ease-in-out infinite;
+      max-width: 100%;
+      height: auto;
+      transition: box-shadow 0.3s ease;
+    }
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow:
+          0 0 20px 8px rgba(255, 223, 90, 0.8),
+          0 0 40px 15px rgba(255, 223, 90, 0.5);
+      }
+      50% {
+        box-shadow:
+          0 0 30px 12px rgba(255, 239, 140, 1),
+          0 0 50px 20px rgba(255, 239, 140, 0.7);
+      }
+    }
+    .planet {
+      width: 250px;
+      height: 250px;
+      background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/800px-The_Earth_seen_from_Apollo_17.jpg') no-repeat center/cover;
+      border-radius: 50%;
+      box-shadow:
+        inset -30px 0px 60px rgba(0, 0, 0, 0.6),
+        0px 0px 40px rgba(0, 150, 255, 0.8);
+      margin: 0 auto;
+    }
+    h2, h3 {
+      color: #facc15;
+    }
+    a {
+      color: #3b82f6;
+      text-decoration: underline;
+      transition: color 0.3s ease;
+    }
+    a:hover {
+      color: #60a5fa;
+    }
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 2rem;
+    }
+    nav .logo {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #fbbf24;
+      user-select: none;
+    }
+    nav .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 1.5rem;
+      margin: 0;
+      padding: 0;
+    }
+    nav .nav-links li a {
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.3rem;
+      transition: background-color 0.3s ease;
+      cursor: pointer;
+    }
+    nav .nav-links li a:hover,
+    nav .nav-links li a.active {
+      background-color: #fbbf24;
+      color: #1e293b;
+    }
+    @media (max-width: 768px) {
+      nav .nav-links {
+        display: none;
+        flex-direction: column;
+        background-color: #0f172a;
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 100vh;
+        width: 75vw;
+        max-width: 320px;
+        padding-top: 4rem;
+        gap: 2rem;
+        z-index: 1050;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+      }
+      nav.open .nav-links {
+        display: flex;
+        transform: translateX(0);
+      }
+    }
+    #menu-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1040;
+      transition: opacity 0.3s ease;
+    }
+    #menu-overlay.visible {
+      display: block;
+      opacity: 1;
+    }
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      cursor: pointer;
+      gap: 5px;
+      z-index: 1100;
+    }
+    .menu-toggle span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      background: white;
+      border-radius: 2px;
+      transition: all 0.4s ease;
+      transform-origin: center;
+    }
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: flex;
+        position: relative;
+      }
+    }
+    /* X alinhado e reto */
+    nav.open .menu-toggle span:nth-child(1) {
+      transform: rotate(45deg) translate(5px, 5px);
+    }
+    nav.open .menu-toggle span:nth-child(2) {
+      opacity: 0;
+    }
+    nav.open .menu-toggle span:nth-child(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+    nav .nav-links li a {
+      color: white;
+      font-size: 1.25rem;
+      font-weight: 600;
+      text-decoration: none;
+      padding: 0.3rem 0.5rem;
+      border-radius: 0.3rem;
+    }
+    nav .nav-links li a:hover {
+      background-color: #fbbf24;
+      color: #1e293b;
+    }
+    footer {
+      background-color: #111827;
+      color: #9ca3af;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars"></div>
+  <div class="stars2"></div>
+  <div class="stars3"></div>
+
+  <nav id="navbar">
+    <div class="logo">Planetário</div>
+    <ul class="nav-links">
+      <li><a href="#estrela" class="nav-link active">Estrela</a></li>
+      <li><a href="#planeta" class="nav-link">Planeta</a></li>
+      <li><a href="#sistema" class="nav-link">Sistema</a></li>
+      <li><a href="#planetas" class="nav-link">Planetas</a></li>
+      <li><a href="#curiosidades" class="nav-link">Curiosidades</a></li>
+      <li><a href="#referencias" class="nav-link">Referências</a></li>
+    </ul>
+    <div class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" role="button" tabindex="0">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </nav>
+
+  <div id="menu-overlay"></div>
+
+  <header class="text-center py-10 px-6 mt-20">
+    <h1 class="text-5xl md:text-7xl font-extrabold bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent">
+      Sistema Planetário Completo
+    </h1>
+    <p class="mt-4 text-gray-300 max-w-xl mx-auto">Uma exploração detalhada entre a estrela central e o planeta que a orbita, revelando segredos do universo.</p>
+  </header>
+
+  <section id="estrela" class="px-6 md:px-20 mt-16 fade-in max-w-6xl mx-auto">
+    <h2 class="text-4xl font-bold mb-6 text-center">A Estrela</h2>
+    <div class="flex flex-col md:flex-row items-center gap-12">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/c/c3/Solar_sys8.jpg" alt="Estrela do Sistema Solar" class="star-img md:w-1/2 rounded-2xl shadow-lg" />
+      <div class="md:w-1/2 text-gray-300 space-y-4 text-lg leading-relaxed">
+        <p>As estrelas são enormes esferas de plasma quente, mantidas unidas pela gravidade e produzindo energia por meio da fusão nuclear em seus núcleos.</p>
+        <p>Existem diferentes tipos de estrelas, como anãs vermelhas, gigantes azuis e supergigantes, cada uma com massa, temperatura e ciclo de vida distintos.</p>
+        <p>A estrela do nosso sistema, o Sol, é uma estrela do tipo anã amarela que tem cerca de 4,6 bilhões de anos e fornece a energia essencial para a vida na Terra.</p>
+        <p>Estudar estrelas ajuda a entender a evolução das galáxias, a origem dos elementos químicos e os fenômenos cósmicos.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="planeta" class="px-6 md:px-20 mt-24 fade-in max-w-6xl mx-auto">
+    <h2 class="text-4xl font-bold mb-6 text-center">O Planeta</h2>
+    <div class="flex flex-col md:flex-row items-center gap-12">
+      <div class="md:w-1/2 text-gray-300 space-y-4 text-lg leading-relaxed">
+        <p>O planeta que orbita uma estrela pode variar muito em tamanho, composição e habitabilidade.</p>
+        <p>A Terra, por exemplo, é um planeta rochoso com atmosfera rica em oxigênio e água em estado líquido, condições essenciais para a vida como conhecemos.</p>
+        <p>Planetas podem ter atmosferas densas ou rarefeitas, diferentes tipos de climas e geologias, e até luas que influenciam seus ciclos.</p>
+        <p>Explorar planetas nos ajuda a entender a possibilidade de vida fora da Terra e os processos que moldam os corpos celestes.</p>
+      </div>
+      <div class="md:w-1/2">
+        <div class="planet"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sistema" class="px-6 md:px-20 mt-24 fade-in max-w-6xl mx-auto">
+    <h2 class="text-4xl font-bold mb-6 text-center">O Sistema Planetário</h2>
+    <p class="text-gray-300 max-w-4xl mx-auto text-lg leading-relaxed">
+      Um sistema planetário é formado por uma estrela central e todos os corpos que orbitam ao seu redor, como planetas, asteroides, cometas e poeira cósmica.
+      A interação gravitacional entre esses corpos mantém o sistema estável, permitindo órbitas constantes e ciclos definidos.
+    </p>
+    <p class="text-gray-300 max-w-4xl mx-auto text-lg leading-relaxed mt-4">
+      A distância entre o planeta e sua estrela influencia diretamente seu clima e condições de habitabilidade. Planetas muito próximos podem ser extremamente quentes, enquanto planetas distantes podem ser gelados e inóspitos.
+    </p>
+    <p class="text-gray-300 max-w-4xl mx-auto text-lg leading-relaxed mt-4">
+      Estudar sistemas planetários em nossa galáxia e além ajuda a entender a diversidade do cosmos e a buscar sinais de vida em outros lugares do universo.
+    </p>
+  </section>
+
+  <section id="planetas" class="px-6 md:px-20 mt-24 fade-in max-w-6xl mx-auto">
+    <h3 class="text-3xl font-bold mb-10 text-center text-yellow-400">Planetas do Sistema Solar</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10">
+      <div class="bg-gray-800 rounded-lg shadow-lg p-6 text-gray-200 hover:shadow-yellow-400 transition">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Mercury_in_true_color.jpg" alt="Mercúrio" class="mx-auto rounded-full w-32 h-32 mb-4" />
+        <h4 class="text-xl font-semibold mb-2 text-yellow-300">Mercúrio</h4>
+        <p>Distância do Sol: 57,9 milhões km</p>
+        <p>Composição: Rocha metálica</p>
+        <p>Diâmetro: 4.880 km</p>
+        <p>Curiosidade: O planeta mais próximo do Sol, com temperaturas extremas.</p>
+      </div>
+      <div class="bg-gray-800 rounded-lg shadow-lg p-6 text-gray-200 hover:shadow-yellow-400 transition">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e5/Venus-real_color.jpg" alt="Vênus" class="mx-auto rounded-full w-32 h-32 mb-4" />
+        <h4 class="text-xl font-semibold mb-2 text-yellow-300">Vênus</h4>
+        <p>Distância do Sol: 108,2 milhões km</p>
+        <p>Composição: Rocha e densa atmosfera de CO₂</p>
+        <p>Diâmetro: 12.104 km</p>
+        <p>Curiosidade: Conhecido como “estrela d’alva”, tem efeito estufa muito intenso.</p>
+      </div>
+      <div class="bg-gray-800 rounded-lg shadow-lg p-6 text-gray-200 hover:shadow-yellow-400 transition">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" alt="Terra" class="mx-auto rounded-full w-32 h-32 mb-4" />
+        <h4 class="text-xl font-semibold mb-2 text-yellow-300">Terra</h4>
+        <p>Distância do Sol: 149,6 milhões km</p>
+        <p>Composição: Rocha, água e atmosfera rica em oxigênio</p>
+        <p>Diâmetro: 12.742 km</p>
+        <p>Curiosidade: O único planeta conhecido com vida.</p>
+      </div>
+      <div class="bg-gray-800 rounded-lg shadow-lg p-6 text-gray-200 hover:shadow-yellow-400 transition">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/0/02/OSIRIS_Mars_true_color.jpg" alt="Marte" class="mx-auto rounded-full w-32 h-32 mb-4" />
+        <h4 class="text-xl font-semibold mb-2 text-yellow-300">Marte</h4>
+        <p>Distância do Sol: 227,9 milhões km</p>
+        <p>Composição: Rocha, gelo e atmosfera fina</p>
+        <p>Diâmetro: 6.779 km</p>
+        <p>Curiosidade: Conhecido como planeta vermelho, pode ter abrigado vida.</p>
+      </div>
+      <div class="bg-gray-800 rounded-lg shadow-lg p-6 text-gray-200 hover:shadow-yellow-400 transition">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/e/e2/Jupiter.jpg" alt="Júpiter" class="mx-auto rounded-full w-32 h-32 mb-4" />
+        <h4 class="text-xl font-semibold mb-2 text-yellow-300">Júpiter</h4>
+        <p>Distância do Sol: 778,5 milhões km</p>
+        <p>Composição: Gasoso, principalmente hidrogênio e hélio</p>
+        <p>Diâmetro: 139.822 km</p>
+        <p>Curiosidade: Maior planeta do sistema solar, com a Grande Mancha Vermelha.</p>
+      </div>
+      <div class="bg-gray-800 rounded-lg shadow-lg p-6 text-gray-200 hover:shadow-yellow-400 transition">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c7/Saturn_during_Equinox.jpg" alt="Saturno" class="mx-auto rounded-full w-32 h-32 mb-4" />
+        <h4 class="text-xl font-semibold mb-2 text-yellow-300">Saturno</h4>
+        <p>Distância do Sol: 1,43 bilhões km</p>
+        <p>Composição: Gasoso, famoso por seus anéis</p>
+        <p>Diâmetro: 116.464 km</p>
+        <p>Curiosidade: Tem mais de 80 luas conhecidas.</p>
+      </div>
+      <div class="bg-gray-800 rounded-lg shadow-lg p-6 text-gray-200 hover:shadow-yellow-400 transition">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3d/Uranus2.jpg" alt="Urano" class="mx-auto rounded-full w-32 h-32 mb-4" />
+        <h4 class="text-xl font-semibold mb-2 text-yellow-300">Urano</h4>
+        <p>Distância do Sol: 2,87 bilhões km</p>
+        <p>Composição: Gasoso, atmosfera com metano que dá cor azulada</p>
+        <p>Diâmetro: 50.724 km</p>
+        <p>Curiosidade: Tem rotação inclinada quase de lado.</p>
+      </div>
+      <div class="bg-gray-800 rounded-lg shadow-lg p-6 text-gray-200 hover:shadow-yellow-400 transition">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/56/Neptune_Full.jpg" alt="Netuno" class="mx-auto rounded-full w-32 h-32 mb-4" />
+        <h4 class="text-xl font-semibold mb-2 text-yellow-300">Netuno</h4>
+        <p>Distância do Sol: 4,5 bilhões km</p>
+        <p>Composição: Gasoso, atmosfera com ventos fortes e azul profundo</p>
+        <p>Diâmetro: 49.244 km</p>
+        <p>Curiosidade: É o planeta mais distante do Sol no sistema solar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="curiosidades" class="px-6 md:px-20 mt-24 fade-in max-w-6xl mx-auto">
+    <h2 class="text-4xl font-bold mb-6 text-center">Curiosidades Científicas</h2>
+    <ul class="list-disc list-inside space-y-3 text-gray-300 text-lg max-w-4xl mx-auto">
+      <li>As estrelas podem ser tão grandes que suas superfícies equivalem a centenas de vezes o tamanho do Sol.</li>
+      <li>Planetas gasosos como Júpiter possuem dezenas de luas ao seu redor.</li>
+      <li>O Sol gera energia por fusão nuclear, convertendo hidrogênio em hélio em seu núcleo.</li>
+      <li>Algumas estrelas terminam suas vidas como supernovas, liberando elementos pesados no espaço.</li>
+      <li>Planetas rochosos possuem um núcleo metálico que gera campo magnético.</li>
+    </ul>
+  </section>
+
+  <section id="referencias" class="px-6 md:px-20 mt-24 mb-16 fade-in max-w-6xl mx-auto text-gray-400 text-sm">
+    <h2 class="text-3xl font-bold mb-4 text-center text-yellow-400">Referências</h2>
+    <ul class="list-disc list-inside space-y-1 max-w-3xl mx-auto">
+      <li><a href="https://pt.wikipedia.org/wiki/Sistema_solar" target="_blank" rel="noopener noreferrer">Wikipedia - Sistema Solar</a></li>
+      <li><a href="https://solarsystem.nasa.gov/planets/overview/" target="_blank" rel="noopener noreferrer">NASA - Planets Overview</a></li>
+      <li><a href="https://www.esa.int/Science_Exploration/Space_Science/Planets" target="_blank" rel="noopener noreferrer">ESA - Planets</a></li>
+      <li><a href="https://www.space.com/15830-solar-system-planets.html" target="_blank" rel="noopener noreferrer">Space.com - Solar System</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>&copy;Todos os direitos reservados - feito por Dionísio Lucamba Abílio</p>
+  </footer>
+
+  <script>
+    // Fade-in ao scroll
+    function revealOnScroll() {
+      const elements = document.querySelectorAll('.fade-in');
+      const windowHeight = window.innerHeight;
+      elements.forEach(el => {
+        const elementTop = el.getBoundingClientRect().top;
+        if (elementTop < windowHeight - 100) {
+          el.classList.add('visible');
+        }
+      });
+    }
+    window.addEventListener('scroll', revealOnScroll);
+    window.addEventListener('load', revealOnScroll);
+
+    // Navbar links ativa ao scroll
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('nav .nav-links li a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      const scrollPos = window.scrollY + 200;
+      sections.forEach(section => {
+        if (scrollPos >= section.offsetTop) {
+          current = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#' + current) {
+          link.classList.add('active');
+        }
+      });
+    });
+
+    // Menu mobile toggle
+    const menuToggle = document.getElementById('menu-toggle');
+    const nav = document.querySelector('nav');
+    const overlay = document.getElementById('menu-overlay');
+
+    menuToggle.addEventListener('click', () => {
+      if(nav.classList.contains('open')){
+        nav.classList.remove('open');
+        overlay.classList.remove('visible');
+      } else {
+        nav.classList.add('open');
+        overlay.classList.add('visible');
+      }
+    });
+
+    menuToggle.addEventListener('keypress', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        if(nav.classList.contains('open')){
+          nav.classList.remove('open');
+          overlay.classList.remove('visible');
+        } else {
+          nav.classList.add('open');
+          overlay.classList.add('visible');
+        }
+      }
+    });
+
+    // Fecha menu ao clicar no fundo escuro (overlay)
+    overlay.addEventListener('click', () => {
+      nav.classList.remove('open');
+      overlay.classList.remove('visible');
+    });
+
+    // Não fecha ao clicar em links do menu
+  </script>
+
+</body>
+</html>
